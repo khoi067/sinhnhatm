@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Happy Birthday</title>
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+      background: black;
+      font-family: monospace;
+    }
+    canvas {
+      display: block;
+      position: absolute;
+      top: 0;
+      left: 0;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="matrix"></canvas>
+  <canvas id="text"></canvas>
+
+  <script>
+    // ===== MATRIX EFFECT =====
+    const canvas = document.getElementById("matrix");
+    const ctx = canvas.getContext("2d");
+
+    function resizeMatrix() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      columns = Math.floor(canvas.width / fontSize);
+      drops = new Array(columns).fill(1);
+    }
+
+    const letters = "phamnhuquynh ";
+    const matrix = letters.split("");
+    const fontSize = 14;
+    let columns, drops;
+    resizeMatrix();
+    window.addEventListener("resize", resizeMatrix);
+
+    function drawMatrix() {
+      ctx.fillStyle = "rgba(0, 0, 0, 0.05)";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.fillStyle = "#8f00ff";
+      ctx.font = fontSize + "px monospace";
+
+      for (let i = 0; i < drops.length; i++) {
+        const text = matrix[Math.floor(Math.random() * matrix.length)];
+        ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+
+        if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+          drops[i] = 0;
+        }
+        drops[i]++;
+      }
+    }
+    setInterval(drawMatrix, 33);
+
+    // ===== PARTICLE TEXT =====
+    const textCanvas = document.getElementById("text");
+    const textCtx = textCanvas.getContext("2d");
+    textCanvas.width = window.innerWidth;
+    textCanvas.height = window.innerHeight;
+
+    class Particle {
+      constructor(x, y, color) {
+        this.x = Math.random() * textCanvas.width;
+        this.y = Math.random() * textCanvas.height;
+        this.tx = x;
+        this.ty = y;
+        this.color = color;
+      }
+      update() {
+        this.x += (this.tx - this.x) * 0.08;
+        this.y += (this.ty - this.y) * 0.08;
+      }
+      draw(ctx) {
+        ctx.fillStyle = this.color;
+        ctx.fillRect(this.x, this.y, 3, 3);
+      }
+    }
+
+    let particles = [];
+
+    function drawTextParticles(text, color) {
+      textCtx.clearRect(0, 0, textCanvas.width, textCanvas.height);
+
+      const tempCanvas = document.createElement("canvas");
+      const tempCtx = tempCanvas.getContext("2d");
+      tempCanvas.width = textCanvas.width;
+      tempCanvas.height = textCanvas.height;
+
+      tempCtx.font = "bold 100px monospace";
+      tempCtx.fillStyle = "white";
+      tempCtx.textAlign = "center";
+      tempCtx.fillText(text, tempCanvas.width / 2, tempCanvas.height / 2);
+
+      const imageData = tempCtx.getImageData(0, 0, tempCanvas.width, tempCanvas.height);
+      const data = imageData.data;
+      particles = [];
+
+      const gridSize = 5; 
+      for (let y = 0; y < tempCanvas.height; y += gridSize) {
+        for (let x = 0; x < tempCanvas.width; x += gridSize) {
+          const index = (y * tempCanvas.width + x) * 4;
+          if (data[index + 3] > 128) {
+            particles.push(new Particle(x, y, color));
+          }
+        }
+      }
+    }
+
+    function animateParticles() {
+      textCtx.clearRect(0, 0, textCanvas.width, textCanvas.height);
+      particles.forEach(p => {
+        p.update();
+        p.draw(textCtx);
+      });
+      requestAnimationFrame(animateParticles);
+    }
+
+    // ===== SEQUENCE =====
+    setTimeout(() => {
+      drawTextParticles("🎉 HAPPY BIRTHDAY 🎉", "#ff66cc");
+      animateParticles();
+
+      setTimeout(() => {
+        drawTextParticles("✨ PHẠM NHƯ QUỲNH ✨", "#00ffff");
+
+        setTimeout(() => {
+          drawTextParticles("🎂 22/08/2012 🎂", "#ffff66");
+        }, 3000);
+
+      }, 3000);
+    }, 4000);
+  </script>
+</body>
+</html>
